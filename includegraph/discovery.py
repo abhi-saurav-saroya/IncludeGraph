@@ -18,11 +18,22 @@ def discover_cpp_files(project_dir: Path) -> list[Path]:
 
     discovered_files = []
 
-    for path in project_dir.rglob("*"):
-        if path.is_file() and path.suffix.lower() in SOURCE_EXTENSIONS:
-            discovered_files.append(path)
+    for current_dir, dirs, files in os.walk(project_dir):
+        dirs[:] = [
+            name for name in dirs
+            if name.lower() not in EXCLUDED_DIRS
+        ]
+
+        current_path = Path(current_dir)
+
+        for filename in files:
+            file_path = current_path / filename
+
+            if file_path.suffix.lower() in SOURCE_EXTENSIONS:
+                discovered_files.append(file_path)
 
     return discovered_files
+
 
 def discover_include_dirs(project_dir: Path) -> list[Path]:
     if not project_dir.is_dir():
