@@ -1,9 +1,11 @@
-
 import tempfile
 import unittest
 from pathlib import Path
 
-from includegraph.graph import build_dependency_graph
+from includegraph.graph import(
+    build_dependency_graph,
+    build_dependency_graph_with_report
+)
 
 
 class TestBuildDependencyGraph(unittest.TestCase):
@@ -123,6 +125,120 @@ class TestBuildDependencyGraph(unittest.TestCase):
             )
 
             self.assertEqual(graph[common_header], [])
+
+
+
+
+class TestBuildDependencyGraphWithReport(unittest.TestCase):
+
+    def test_no_unresolved_includes(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            project_dir = Path(temp_dir)
+
+            main_file = project_dir / "main.cpp"
+            header_file = project_dir / "helper.hpp"
+
+            main_file.write_text('#include "helper.hpp"')
+            header_file.write_text("// No includes")
+
+            graph, unresolved = build_dependency_graph_with_report(
+                project_dir
+            )
+
+            self.assertEqual(graph[main_file], [header_file])
+            self.assertEqual(unresolved, {})
+
+    def test_single_unresolved_include(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            project_dir = Path(temp_dir)
+
+            main_file = project_dir / "main.cpp"
+
+            main_file.write_text('#include "missing.hpp"')
+
+            graph, unresolved = build_dependency_graph_with_report(
+                project_dir
+            )
+
+            self.assertEqual(graph[main_file], [])
+            self.assertEqual(
+                unresolved,
+                {main_file: ["missing.hpp"]}
+            )
+
+    def test_multiple_unresolved_includes(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            project_dir = Path(temp_dir)
+
+            main_file = project_dir / "main.cpp"
+
+            main_file.write_text(
+                '#include "missing.hpp"\n'
+                '#include "unknown.hpp"'
+            )
+
+            graph, unresolved = build_dependency_graph_with_report(
+                project_dir
+            )
+
+            self.assertEqual(graph[main_file], [])
+            self.assertEqual(
+                unresolved[main_file],
+                ["missing.hpp", "unknown.hpp"]
+            )
+
+    def test_multiple_files_with_unresolved_includes(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            project_dir = Path(temp_dir)
+
+            main_file = project_dir / "main.cpp"
+            engine_file = project_dir / "engine.cpp"
+
+            main_file.write_text('#include "missing.hpp"')
+            engine_file.write_text('#include "graphics.hpp"')
+
+            graph, unresolved = build_dependency_graph_with_report(
+                project_dir
+            )
+
+            self.assertEqual(len(graph), 2)
+            self.assertEqual(len(unresolved), 2)
+
+            self.assertEqual(
+                unresolved[main_file],
+                ["missing.hpp"]
+            )
+
+            self.assertEqual(
+                unresolved[engine_file],
+                ["graphics.hpp"]
+            )
+
+    def test_mixed_resolved_and_unresolved_includes(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            project_dir = Path(temp_dir)
+
+            main_file = project_dir / "main.cpp"
+            header_file = project_dir / "helper.hpp"
+
+            main_file.write_text(
+                '#include "helper.hpp"\n'
+                '#include "missing.hpp"'
+            )
+
+            header_file.write_text("// No includes")
+
+            graph, unresolved = build_dependency_graph_with_report(
+                project_dir
+            )
+
+            self.assertEqual(graph[main_file], [header_file])
+
+            self.assertEqual(
+                unresolved,
+                {main_file: ["missing.hpp"]}
+            )
+
 
 
 
