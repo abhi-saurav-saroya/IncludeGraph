@@ -87,6 +87,44 @@ class TestBuildDependencyGraph(unittest.TestCase):
             self.assertIn(header_file, graph)
             self.assertEqual(graph[header_file], [])
 
+        
+    def test_handles_shared_dependencies(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            project_dir = Path(temp_dir)
+
+            main_file = project_dir / "main.cpp"
+            header_a = project_dir / "A.hpp"
+            header_b = project_dir / "B.hpp"
+            common_header = project_dir / "common.hpp"
+
+            main_file.write_text(
+                '#include "A.hpp"\n#include "B.hpp"'
+            )
+
+            header_a.write_text('#include "common.hpp"')
+            header_b.write_text('#include "common.hpp"')
+            common_header.write_text('// Shared dependency')
+
+            graph = build_dependency_graph(project_dir)
+
+            self.assertEqual(
+                graph[main_file],
+                [header_a, header_b]
+            )
+
+            self.assertEqual(
+                graph[header_a],
+                [common_header]
+            )
+
+            self.assertEqual(
+                graph[header_b],
+                [common_header]
+            )
+
+            self.assertEqual(graph[common_header], [])
+
+
 
 if __name__ == "__main__":
     unittest.main()
