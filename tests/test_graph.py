@@ -1,0 +1,92 @@
+
+import tempfile
+import unittest
+from pathlib import Path
+
+from includegraph.graph import build_dependency_graph
+
+
+class TestBuildDependencyGraph(unittest.TestCase):
+
+    def test_builds_transitive_dependency_chain(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            project_dir = Path(temp_dir)
+
+            main_file = project_dir / "main.cpp"
+            header_a = project_dir / "A.hpp"
+            header_b = project_dir / "B.hpp"
+            header_c = project_dir / "C.hpp"
+
+            main_file.write_text('#include "A.hpp"')
+            header_a.write_text('#include "B.hpp"')
+            header_b.write_text('#include "C.hpp"')
+            header_c.write_text('// No includes')
+
+            graph = build_dependency_graph(project_dir)
+
+            self.assertIn(main_file, graph)
+            self.assertIn(header_a, graph)
+            self.assertIn(header_b, graph)
+            self.assertIn(header_c, graph)
+
+            self.assertEqual(graph[main_file], [header_a])
+            self.assertEqual(graph[header_a], [header_b])
+            self.assertEqual(graph[header_b], [header_c])
+            self.assertEqual(graph[header_c], [])
+
+    def test_discovers_all_supported_header_extensions(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            project_dir = Path(temp_dir)
+
+            extensions = [".h", ".hpp", ".hh", ".hxx"]
+
+            header_files = []
+
+            for extension in extensions:
+                header_file = project_dir / f"header{extension}"
+                header_file.write_text("// No includes")
+                header_files.append(header_file)
+
+            graph = build_dependency_graph(project_dir)
+
+            for header_file in header_files:
+                with self.subTest(extension=header_file.suffix):
+                    self.assertIn(header_file, graph)
+
+    def test_discovers_all_supported_source_extensions(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            project_dir = Path(temp_dir)
+
+            extensions = [".cpp", ".cc", ".cxx"]
+
+            source_files = []
+
+            for extension in extensions:
+                source_file = project_dir / f"source{extension}"
+                source_file.write_text("// No includes")
+                source_files.append(source_file)
+
+            graph = build_dependency_graph(project_dir)
+
+            for source_file in source_files:
+                with self.subTest(extension=source_file.suffix):
+                    self.assertIn(source_file, graph)
+
+    def test_includes_leaf_files_with_empty_dependency_lists(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            project_dir = Path(temp_dir)
+
+            main_file = project_dir / "main.cpp"
+            header_file = project_dir / "helper.hpp"
+
+            main_file.write_text('#include "helper.hpp"')
+            header_file.write_text("// No includes")
+
+            graph = build_dependency_graph(project_dir)
+
+            self.assertIn(header_file, graph)
+            self.assertEqual(graph[header_file], [])
+
+
+if __name__ == "__main__":
+    unittest.main()
