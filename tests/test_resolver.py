@@ -170,6 +170,32 @@ class TestResolveInclude(unittest.TestCase):
             self.assertEqual(result, header_file)
 
 
+    def test_returns_none_when_include_target_is_directory(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            project_dir = Path(temp_dir)
+
+            src_dir = project_dir / "src"
+            include_dir = project_dir / "include"
+
+            src_dir.mkdir()
+            include_dir.mkdir()
+
+            source_file = src_dir / "main.cpp"
+            source_file.touch()
+
+            utils_dir = include_dir / "utils"
+            utils_dir.mkdir()
+
+            result = resolve_include(
+                source_file,
+                "utils",
+                [include_dir]
+            )
+
+            self.assertIsNone(result)
+
+
+
 
 if __name__ == "__main__":
     unittest.main()
