@@ -126,6 +126,17 @@ class TestBuildDependencyGraph(unittest.TestCase):
 
             self.assertEqual(graph[common_header], [])
 
+    def test_empty_project(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            project_dir = Path(temp_dir)
+
+            graph, unresolved = build_dependency_graph_with_report(
+                project_dir
+            )
+
+            self.assertEqual(graph, {})
+            self.assertEqual(unresolved, {})
+
 
 
 
@@ -239,6 +250,16 @@ class TestBuildDependencyGraphWithReport(unittest.TestCase):
                 {main_file: ["missing.hpp"]}
             )
 
+    def test_empty_project(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            project_dir = Path(temp_dir)
+
+            graph, unresolved = build_dependency_graph_with_report(
+                project_dir
+            )
+
+            self.assertEqual(graph, {})
+            self.assertEqual(unresolved, {})
 
 
 
