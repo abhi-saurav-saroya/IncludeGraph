@@ -33,3 +33,25 @@ def get_dependents(graph: dict[Path, list[Path]], file_path: Path) -> list[Path]
             dependents.append(source_file)
 
     return dependents
+
+
+
+def get_transitive_dependents(graph: dict[Path, list[Path]], file_path: Path) -> list[Path]:
+    visited = {file_path}
+    dependents = []
+    stack = [file_path]
+
+    while stack:
+        current_file = stack.pop()
+
+        for source_file, dependencies in graph.items():
+
+            if current_file in dependencies:
+                if source_file in visited:
+                    continue
+
+                visited.add(source_file)
+                dependents.append(source_file)
+                stack.append(source_file)
+
+    return dependents
