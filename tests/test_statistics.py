@@ -6,9 +6,9 @@ from includegraph.statistics import get_dependency_statistics
 class TestGetDependencyStatistics(unittest.TestCase):
     def test_basic_statistics(self):
         graph = {
-            "main.cpp": {"engine.hpp", "utils.hpp"},
-            "engine.hpp": {"utils.hpp"},
-            "utils.hpp": set(),
+            "main.cpp": ["engine.hpp", "utils.hpp"],
+            "engine.hpp": ["utils.hpp"],
+            "utils.hpp": [],
         }
 
         result = get_dependency_statistics(graph)
@@ -32,9 +32,9 @@ class TestGetDependencyStatistics(unittest.TestCase):
 
     def test_graph_with_no_dependencies(self):
         graph = {
-            "main.cpp": set(),
-            "engine.hpp": set(),
-            "utils.hpp": set(),
+            "main.cpp": [],
+            "engine.hpp": [],
+            "utils.hpp": [],
         }
 
         result = get_dependency_statistics(graph)
@@ -47,10 +47,10 @@ class TestGetDependencyStatistics(unittest.TestCase):
 
     def test_single_file_with_multiple_dependencies(self):
         graph = {
-            "main.cpp": {"engine.hpp", "utils.hpp", "config.hpp"},
-            "engine.hpp": set(),
-            "utils.hpp": set(),
-            "config.hpp": set(),
+            "main.cpp": ["engine.hpp", "utils.hpp", "config.hpp"],
+            "engine.hpp": [],
+            "utils.hpp": [],
+            "config.hpp": [],
         }
 
         result = get_dependency_statistics(graph)
