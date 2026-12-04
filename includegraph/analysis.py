@@ -22,3 +22,14 @@ def get_transitive_dependencies(graph: dict[Path, list[Path]], file_path: Path) 
         stack.extend(graph.get(current_file, []))
 
     return dependencies
+
+
+
+def get_dependents(graph: dict[Path, list[Path]], file_path: Path) -> list[Path]:
+    dependents = []
+
+    for source_file, dependencies in graph.items():
+        if file_path in dependencies:
+            dependents.append(source_file)
+
+    return dependents
