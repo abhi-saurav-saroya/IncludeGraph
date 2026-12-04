@@ -147,6 +147,29 @@ class TestResolveInclude(unittest.TestCase):
 
             self.assertEqual(result, header_file)
 
+    
+    def test_resolves_absolute_include_path(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            project_dir = Path(temp_dir)
+
+            src_dir = project_dir / "src"
+            src_dir.mkdir()
+
+            source_file = src_dir / "main.cpp"
+            header_file = project_dir / "logger.hpp"
+
+            source_file.touch()
+            header_file.touch()
+
+            result = resolve_include(
+                source_file,
+                str(header_file),
+                []
+            )
+
+            self.assertEqual(result, header_file)
+
+
 
 if __name__ == "__main__":
     unittest.main()
