@@ -67,6 +67,35 @@ class TestResolveInclude(unittest.TestCase):
             self.assertIsNone(result)
 
 
+    def test_prefers_first_matching_include_directory(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            project_dir = Path(temp_dir)
+
+            src_dir = project_dir / "src"
+            include_dir = project_dir / "include"
+            vendor_dir = project_dir / "vendor"
+
+            src_dir.mkdir()
+            include_dir.mkdir()
+            vendor_dir.mkdir()
+
+            src_file = src_dir / "main.cpp"
+            src_file.touch()
+
+            logger_in_include = include_dir / "logger.hpp"
+            logger_in_include.touch()
+
+            logger_in_vendor = vendor_dir / "logger.hpp"
+            logger_in_vendor.touch()
+
+            result = resolve_include(
+                src_file,
+                "logger.hpp",
+                [include_dir, vendor_dir]
+            )
+
+            self.assertEqual(result, logger_in_include)
+
 
 if __name__ == "__main__":
     unittest.main()
