@@ -50,6 +50,22 @@ class TestResolveInclude(unittest.TestCase):
 
             self.assertEqual(result, header_file)
 
+    
+    def test_returns_none_when_include_not_found(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            project_dir = Path(temp_dir)
+
+            source_file = project_dir / "main.cpp"
+            source_file.touch()
+
+            result = resolve_include(
+                source_file,
+                "missing.hpp",
+                [],
+            )
+
+            self.assertIsNone(result)
+
 
 
 if __name__ == "__main__":
