@@ -4,7 +4,7 @@ from pathlib import Path
 from includegraph.analysis import (
     get_direct_dependencies,
     get_transitive_dependencies,
-    get_dependents,
+    get_direct_dependents,
     get_transitive_dependents
 )
 
@@ -174,7 +174,7 @@ class TestGetDependents(unittest.TestCase):
         }
 
     def test_returns_direct_dependents(self):
-        result = get_dependents(
+        result = get_direct_dependents(
             self.graph,
             self.common_header,
         )
@@ -185,7 +185,7 @@ class TestGetDependents(unittest.TestCase):
         )
 
     def test_does_not_return_transitive_dependents(self):
-        result = get_dependents(
+        result = get_direct_dependents(
             self.graph,
             self.common_header,
         )
@@ -194,7 +194,7 @@ class TestGetDependents(unittest.TestCase):
         self.assertNotIn(self.other_file, result)
 
     def test_returns_multiple_dependents(self):
-        result = get_dependents(
+        result = get_direct_dependents(
             self.graph,
             self.header_b,
         )
@@ -205,7 +205,7 @@ class TestGetDependents(unittest.TestCase):
         )
 
     def test_returns_empty_list_when_no_file_depends_on_target(self):
-        result = get_dependents(
+        result = get_direct_dependents(
             self.graph,
             self.main_file,
         )
@@ -213,7 +213,7 @@ class TestGetDependents(unittest.TestCase):
         self.assertEqual(result, [])
 
     def test_returns_empty_list_for_unknown_file(self):
-        result = get_dependents(
+        result = get_direct_dependents(
             self.graph,
             self.unknown_file,
         )
@@ -227,7 +227,7 @@ class TestGetDependents(unittest.TestCase):
             self.header_b: [self.main_file],
         }
 
-        result = get_dependents(
+        result = get_direct_dependents(
             circular_graph,
             self.main_file,
         )
@@ -243,7 +243,7 @@ class TestGetDependents(unittest.TestCase):
             self.header_a: [],
         }
 
-        result = get_dependents(
+        result = get_direct_dependents(
             duplicate_graph,
             self.header_a,
         )

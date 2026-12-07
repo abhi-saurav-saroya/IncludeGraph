@@ -25,7 +25,7 @@ def get_transitive_dependencies(graph: dict[Path, list[Path]], file_path: Path) 
 
 
 
-def get_dependents(graph: dict[Path, list[Path]], file_path: Path) -> list[Path]:
+def get_direct_dependents(graph: dict[Path, list[Path]], file_path: Path) -> list[Path]:
     dependents = []
 
     for source_file, dependencies in graph.items():
