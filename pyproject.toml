@@ -1,0 +1,48 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+
+[project]
+name = "includegraph"
+version = "1.0.0"
+description = "A C++ include dependency analyzer and graph builder."
+readme = "README.md"
+requires-python = ">=3.9"
+license = "MIT"
+authors = [
+    { name = "Abhi Saurav Saroya" }
+]
+keywords = [
+    "cpp",
+    "c++",
+    "dependency-graph",
+    "include-analysis",
+    "static-analysis",
+    "developer-tools"
+]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Intended Audience :: Developers",
+    "Topic :: Software Development :: Build Tools",
+    "Topic :: Software Development :: Libraries",
+    "Topic :: Utilities",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Operating System :: OS Independent"
+]
+
+
+[project.urls]
+Homepage = "https://github.com/abhi-saurav-saroya/IncludeGraph"
+Repository = "https://github.com/abhi-saurav-saroya/IncludeGraph"
+Issues = "https://github.com/abhi-saurav-saroya/IncludeGraph/issues"
+
+
+[project.scripts]
+includegraph = "includegraph.cli:main"
+
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["includegraph*"]
