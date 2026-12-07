@@ -1,8 +1,8 @@
-
 import argparse
 from pathlib import Path
 
 from includegraph.graph import build_dependency_graph
+from includegraph.statistics import get_dependency_statistics
 from includegraph.helper import format_path
 
 
@@ -15,6 +15,18 @@ def analyze_project(project_dir: Path) -> None:
 
         for dependency in dependencies:
             print(f"  -> {format_path(dependency, project_dir)}")
+
+
+def show_statistics(project_dir: Path) -> None:
+    graph = build_dependency_graph(project_dir)
+    statistics = get_dependency_statistics(graph)
+
+    print("\nProject Statistics:\n")
+    print(f"Total files: {statistics['total_files']}")
+    print(f"Total dependencies: {statistics['total_dependencies']}")
+    print(f"Files with dependencies: {statistics['files_with_dependencies']}")
+    print(f"Files without dependencies: {statistics['files_without_dependencies']}")
+    print(f"Maximum dependencies: {statistics['max_dependencies']}")
 
 
 def create_parser() -> argparse.ArgumentParser:
@@ -40,6 +52,18 @@ def create_parser() -> argparse.ArgumentParser:
         help="Path to the C++ project directory."
     )
 
+    # Stats command
+    stats_parser = subparsers.add_parser(
+        "stats",
+        help="Display statistics about a C++ project."
+    )
+
+    stats_parser.add_argument(
+        "project_dir",
+        type=Path,
+        help="Path to the C++ project directory."
+    )
+
     return parser
 
 
@@ -54,3 +78,5 @@ def main() -> None:
 
     if args.command == "analyze":
         analyze_project(args.project_dir)
+    elif args.command == "stats":
+        show_statistics(args.project_dir)
