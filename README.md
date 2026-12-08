@@ -1,5 +1,3 @@
-# IncludeGraph
-
 <h1 align="center">
   <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&size=34&pause=1000&color=ffffff&center=true&vCenter=true&width=850&lines=IncludeGraph;C%2B%2B+Dependency+Analysis+Tool;Understand+Your+Project's+Include+Structure" alt="IncludeGraph"/>
 </h1>
@@ -168,7 +166,7 @@ IncludeGraph/
 
 # License
 
-This project is licensed under the **MIT License**. See the [LICENSE](LICENSE) file for details.
+This project is licensed under the **MIT License**. See the [LICENSE](./LICENSE) file for details.
 
 <p align="center">
 
